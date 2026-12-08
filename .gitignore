@@ -1,0 +1,17 @@
+/.gradle/
+/.idea/
+/local.properties
+**/build/
+/firmware/secrets.h
+
+
+/.kotlin/
+/.gitignor/
+/eva6.yam/
+/README.m/
+/evidencia-u3/
+/app-debug.apk
+/1_Login.png
+/2_Bloqueo_30s.png
+/3_Estado_Normal_GCM.png
+/4_Alerta_y_Latencia_GCM.png

@@ -1,0 +1,39 @@
+name: eva6-seguridad-iot
+seed: 1
+duration: 310s
+environment: { preset: indoor_office, shadowing_sigma_db: 0 }
+nodes:
+  - id: nodo
+    board: esp32
+    firmware: ./firmware
+    position: [0, 0]
+    radios: [{ phy: wifi, channel: 5 }]
+  - id: phone
+    board: android
+    position: [6, 0]
+    radios: [{ phy: wifi, channel: 5 }]
+    android:
+      avd: pixel8
+      apk: ./app/build/outputs/apk/debug/app-debug.apk
+      package: com.inacap.seguridadiot
+      activity: .LoginActivity
+      extras: { board_url: "http://192.168.4.11/" }
+timeline:
+  - at: 240s
+    label: fuera-de-alcance
+    move: { node: phone, to: [200, 0] }
+  - at: 275s
+    label: reconectado
+    move: { node: phone, to: [6, 0] }
+assertions:
+  - serial: { node: nodo, contains: "http listening on 80", within: 45s }
+  - serial: { node: nodo, contains: "cmd OK LUZ_ON", within: 200s }
+  - serial: { node: phone, contains: "cmd LUZ_ON -> 200 ACK autenticado", within: 200s }
+  - serial: { node: nodo, contains: "seguridad RECHAZADO firma invalida", within: 230s }
+  - serial: { node: phone, contains: "cmd PING -> 401 firma rechazada", within: 230s }
+  - serial: { node: nodo, contains: "seguridad RECHAZADO repeticion", within: 230s }
+  - serial: { node: phone, contains: "cmd PING -> 409 repetición rechazada", within: 230s }
+
+
+  - metric: { link: "phone->nodo", phase: fuera-de-alcance, loss_pct: { gt: 90 } }
+  - metric: { link: "phone->nodo", phase: reconectado, loss_pct: { lt: 10 } }
